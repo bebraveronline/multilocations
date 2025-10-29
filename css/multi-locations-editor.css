@@ -1,0 +1,75 @@
+.multi-locations-panel {
+    padding: 0;
+}
+
+.multi-locations-panel .ml-loading {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+}
+
+.multi-locations-panel .components-panel__body {
+    border: none;
+}
+
+.multi-locations-panel .components-checkbox-control {
+    margin-bottom: 8px !important;
+}
+
+.multi-locations-panel .components-checkbox-control__label {
+    font-size: 13px;
+}
+
+.multi-locations-panel h4 {
+    margin: 0 0 8px 0 !important;
+    padding: 0 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #666 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px;
+}
+
+.multi-locations-panel .town-selection-area {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    padding: 12px;
+    background: #fff;
+    border-radius: 3px;
+}
+
+.multi-locations-panel .county-group {
+    margin-bottom: 15px;
+}
+
+.multi-locations-panel .county-group:last-child {
+    margin-bottom: 0;
+}
+
+.multi-locations-panel .selection-summary {
+    margin-top: 10px;
+    padding: 8px;
+    background: #f6f7f7;
+    border-left: 3px solid #0073aa;
+    font-size: 12px;
+    color: #666;
+    border-radius: 0 3px 3px 0;
+}
+
+.multi-locations-panel .select-all-control {
+    margin-bottom: 10px !important;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.multi-locations-panel .select-all-control .components-checkbox-control__label {
+    font-weight: 600;
+}
+
+.multi-locations-panel .empty-state {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+}

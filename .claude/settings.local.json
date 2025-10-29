@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep:*)",
+      "Bash(rm:*)",
+      "Bash(composer:*)",
+      "Bash(php:*)",
+      "Bash(find:*)",
+      "Bash(mv:*)",
+      "Bash(sed:*)",
+      "Bash(cp:*)",
+      "Bash(npm i:*)",
+      "Bash(sudo npm i -g @anthropic-ai/claude-code)",
+      "Bash(ls:*)",
+      "WebFetch(domain:developers.google.com)"
+    ],
+    "deny": []
+  }
+}

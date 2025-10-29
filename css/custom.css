@@ -1,0 +1,81 @@
+/* Multi-Locations Plugin Custom Styles */
+
+#description {
+  font-family: Roboto;
+  font-size: 15px;
+  font-weight: 300;
+}
+
+#target {
+  width: 345px;
+}
+
+textarea{
+  width: 100%
+}
+
+.form label{
+  width:200px;
+  display: inline-block;
+}
+
+button{
+  cursor: pointer;
+}
+
+/* Improved layout for multi-locations forms */
+.multi-locations-form .form-table {
+    margin-bottom: 20px;
+}
+
+.multi-locations-form .form-table td {
+    padding: 10px 0;
+    vertical-align: top;
+}
+
+.multi-locations-form .form-table td:first-child {
+    width: 200px;
+    padding-right: 20px;
+}
+
+/* Button positioning fix */
+.multi-locations-form .submit-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+/* Generic styling for location management */
+.location-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.location-table th,
+.location-table td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.location-table th {
+    background-color: #f1f1f1;
+    font-weight: 600;
+}
+
+.location-actions {
+    white-space: nowrap;
+}
+
+.location-actions button {
+    margin-right: 5px;
+}
+
+/* Status indicators */
+.status-active {
+    color: #46b450;
+}
+
+.status-inactive {
+    color: #dc3232;
+}
