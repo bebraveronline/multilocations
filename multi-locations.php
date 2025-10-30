@@ -10,13 +10,6 @@ License: GPLv2 or later
 
  */
 
-// Debug: Log when plugin file is loaded
-if (function_exists('ml_log')) {
-    ml_log("MULTI LOCATIONS TEST: Plugin file loaded, is_admin=" . (is_admin() ? 'true' : 'false'));
-} else {
-    error_log("[" . date('Y-m-d H:i:s') . "] MULTI LOCATIONS TEST: Plugin file loaded, is_admin=" . (is_admin() ? 'true' : 'false'));
-}
-
 // Suppress deprecation warnings for Multi Locations admin pages only
 if (is_admin() && isset($_GET['page']) && $_GET['page'] &&
     (strpos($_GET['page'], 'multi-location') !== false || 
@@ -108,44 +101,17 @@ if (!defined('MULTILOCATION_PLUGIN_LOADED')) {
         // Ensure proper URL handling components are loaded based on mode
         $options = get_option('multilocation_setting_option', array());
         $location_mode = $options['location_mode'] ?? 'subdomain';
-        
-        // Temporarily disable initialization logging to debug the toggle issue
-        // $logger = MultiLocations_Logger::get_instance();
-        // if ($logger->is_logging_enabled()) {
-        //     $logger->debug("Plugin Load: location_mode = " . $location_mode);
-        //     $logger->debug("Plugin files updated successfully");
-        //     if (defined('WP_DEBUG') && WP_DEBUG) {
-        //         $logger->debug("WP_DEBUG is enabled");
-        //         $logger->debug("Plugin options", $options);
-        //     } else {
-        //         $logger->debug("WP_DEBUG is disabled");
-        //     }
-        // }
-        
+
         if ($location_mode === 'page') {
             // Ensure page URL handler is loaded for page mode
             if (!class_exists('MultiLocations_PageUrlHandler')) {
                 require_once plugin_dir_path(__FILE__) . 'includes/page-url-handler.php';
             }
-            // CRITICAL FIX: Actually initialize the URL handler (not just load the class)
-            // This was the missing piece causing 404s on live server
+            // Initialize the URL handler for page mode
             MultiLocations_PageUrlHandler::init();
-            
-            // Temporarily disable PageUrlHandler logging to debug the toggle issue
-            // if ($logger->is_logging_enabled()) {
-            //     $logger->debug("PageUrlHandler initialized for page mode");
-            // }
-    } else {
-        // Temporarily disable subdomain mode logging to debug the toggle issue
-        // if ($logger->is_logging_enabled()) {
-        //     $logger->debug("Using subdomain mode, PageUrlHandler not initialized");
-        // }
-    }
+        }
     });
 } // End of MULTILOCATION_PLUGIN_LOADED check
-
-// Debug notice removed to clean up admin interface
-
 
 // Register meta boxes for locationtemplate post type
 add_action('add_meta_boxes', 'multilocaton_metaboxes');

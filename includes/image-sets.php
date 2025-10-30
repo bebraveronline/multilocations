@@ -109,13 +109,28 @@ class MultiLocations_ImageSets {
             \Elementor\Plugin::$instance->files_manager->clear_cache();
             \Elementor\Plugin::$instance->posts_css_manager->clear_cache();
             
-            // Clear specific post caches
+            // Clear specific post caches (optimized: single query instead of N+1)
             global $wpdb;
-            $posts = $wpdb->get_results("SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('page', 'post', 'template_content')");
-            foreach ($posts as $post) {
-                delete_post_meta($post->ID, '_elementor_css');
-                delete_post_meta($post->ID, '_elementor_element_cache');
-                \Elementor\Plugin::$instance->posts_css_manager->clear_cache($post->ID);
+
+            // Get post IDs for cache clearing
+            $post_ids = $wpdb->get_col($wpdb->prepare(
+                "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ('page', 'post', 'template_content')"
+            ));
+
+            if (!empty($post_ids)) {
+                // Use single DELETE query instead of loop (performance optimization)
+                $post_ids_placeholder = implode(',', array_fill(0, count($post_ids), '%d'));
+                $wpdb->query($wpdb->prepare(
+                    "DELETE FROM {$wpdb->postmeta}
+                     WHERE post_id IN ($post_ids_placeholder)
+                     AND meta_key IN ('_elementor_css', '_elementor_element_cache')",
+                    ...$post_ids
+                ));
+
+                // Clear Elementor cache for each post
+                foreach ($post_ids as $post_id) {
+                    \Elementor\Plugin::$instance->posts_css_manager->clear_cache($post_id);
+                }
             }
         }
         

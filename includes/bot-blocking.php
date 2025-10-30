@@ -22,16 +22,27 @@ if (!defined('ABSPATH')) {
  */
 function mlocation_config($key) {
     $options = get_option('multilocation_setting_option', array());
-    
-    // Handle both serialized (old) and unserialized (new) formats
+
+    // Handle both JSON (new) and serialized (legacy) formats
     if (is_string($options)) {
-        $options = unserialize($options);
+        // Try JSON first (secure)
+        $decoded = json_decode($options, true);
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+            $options = $decoded;
+        } else {
+            // Legacy serialized format - migrate to JSON
+            $options = maybe_unserialize($options);
+            if (is_array($options)) {
+                // Migrate to JSON format for security
+                update_option('multilocation_setting_option', $options);
+            }
+        }
     }
-    
+
     if (!is_array($options)) {
         return null;
     }
-    
+
     return $options[$key] ?? null;
 }
 

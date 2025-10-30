@@ -68,10 +68,19 @@ class MultiLocations_FileCache {
         );
         
         $cache_file = $this->get_cache_file_path($key);
-        $serialized_data = serialize($cache_data);
-        
+        $serialized_data = wp_json_encode($cache_data);
+
+        if ($serialized_data === false) {
+            error_log('Multi-Locations cache encode error for key: ' . $key);
+            return false;
+        }
+
         try {
-            file_put_contents($cache_file, $serialized_data, LOCK_EX);
+            $result = file_put_contents($cache_file, $serialized_data, LOCK_EX);
+            if ($result === false) {
+                error_log('Multi-Locations cache write error for key: ' . $key);
+                return false;
+            }
             return true;
         } catch (Exception $e) {
             error_log('Multi-Locations cache write error: ' . $e->getMessage());
@@ -203,12 +212,17 @@ class MultiLocations_FileCache {
         if ($content === false) {
             return false;
         }
-        
-        $data = unserialize($content);
-        if ($data === false || !is_array($data)) {
+
+        $data = json_decode($content, true);
+        if ($data === null || !is_array($data)) {
             return false;
         }
-        
+
+        // Validate expected cache structure
+        if (!isset($data['content']) || !isset($data['expires']) || !isset($data['created'])) {
+            return false;
+        }
+
         return $data;
     }
     
