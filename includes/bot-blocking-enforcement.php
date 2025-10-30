@@ -27,19 +27,19 @@ class MultiLocations_Bot_Blocking_Enforcement {
         if (is_admin()) {
             return;
         }
-        
-        $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+
+        $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
         if (empty($user_agent)) {
             return;
         }
-        
+
         $settings = $this->get_bot_blocking_settings();
-        
+
         // Check if blocked as user agent (global block)
         if ($this->is_blocked_user_agent($user_agent, $settings)) {
             $this->block_request('User agent blocked', $user_agent);
         }
-        
+
         // Check if blocked as AI bot on subdomain (subdomain-only block)
         if ($this->is_blocked_ai_bot_on_subdomain($user_agent, $settings)) {
             $this->block_request('AI bot blocked on subdomain', $user_agent);
@@ -51,21 +51,29 @@ class MultiLocations_Bot_Blocking_Enforcement {
      */
     private function get_bot_blocking_settings() {
         $options = get_option('multilocation_setting_option', array());
-        
-        // Handle both serialized (old) and unserialized (new) formats
+
+        // Handle both JSON (new) and serialized (legacy) formats
         if (is_string($options) && !empty($options)) {
-            $unserialized = @unserialize($options);
-            if ($unserialized !== false) {
-                $options = $unserialized;
+            // Try JSON first (secure)
+            $decoded = json_decode($options, true);
+            if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+                $options = $decoded;
             } else {
-                $options = array();
+                // Legacy serialized format - use WordPress safe function
+                $options = maybe_unserialize($options);
+                if (is_array($options)) {
+                    // Migrate to JSON format for security
+                    update_option('multilocation_setting_option', $options);
+                } else {
+                    $options = array();
+                }
             }
         }
-        
+
         if (!is_array($options)) {
             $options = array();
         }
-        
+
         return array(
             'blocked_user_agents' => $this->parse_agents_list($options['blocked_user_agents'] ?? ''),
             'blocked_ai_agents' => $this->parse_agents_list($options['blocked_ai_agents'] ?? '')

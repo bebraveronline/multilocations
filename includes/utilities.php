@@ -138,11 +138,6 @@ function multilocation_callback_relative_url($buffer) {
             // $buffer = str_replace(":".$sitedomain, ":".$host, $buffer);
             $buffer = str_replace("//".$sitedomain, "//".$host, $buffer);
         }
-        // $buffer = str_replace('<?xml-stylesheet type="text/xsl" href="//trusted', '<?xml-stylesheet type="text/xsl" href="//'.$sitedomain, $buffer);
-        // $buffer=explode("<loc>",$buffer);
-        // return $buffer[1];
-    //   echo  $home_url = esc_url(home_url('/'));die();
-        // $buffer = str_replace('<?xml-stylesheet type="text/xsl" href="//trusted', '<?xml-stylesheet type="text/xsl" href="//aberdeen.trusted', $buffer);
         return $buffer;
     }
     /*Ignore in case of sitemap */

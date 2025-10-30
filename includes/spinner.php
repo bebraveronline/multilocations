@@ -44,12 +44,15 @@ class MultiLocations_Spinner {
 		
 		// No cached version available, do spin
 		$spun = $this->do_spin( $text );
-		
+
 			global $wpdb;
-			
-			if (!preg_match('/wp-admin/i', $_SERVER['REQUEST_URI']) && !preg_match('/wp-content/i', $_SERVER['REQUEST_URI']) &&
-			 !preg_match('/wp-json/i', $_SERVER['REQUEST_URI']) && !preg_match('/elementor-preview/i', $_SERVER['REQUEST_URI'])) {
-				$url = $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+
+			$request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+			$http_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+
+			if (!preg_match('/wp-admin/i', $request_uri) && !preg_match('/wp-content/i', $request_uri) &&
+			 !preg_match('/wp-json/i', $request_uri) && !preg_match('/elementor-preview/i', $request_uri)) {
+				$url = $http_host . $request_uri;
 				$opt = 'quick_spin_cached_' . '|' . $url . '|';
 				if(!$this->disableCache){
 					$this->set_spinner_cache($transient_key, $spun, $cache_expiry);
@@ -91,18 +94,29 @@ class MultiLocations_Spinner {
 			$expires_time = time() + $expiry;
 		}
 		
+		$request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+		$http_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+
 		$cache_data = array(
 			'content' => $value,
 			'expires' => $expires_time,
 			'created' => time(),
-			'url' => $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']
+			'url' => $http_host . $request_uri
 		);
-		
+
 		$cache_file = $this->get_cache_file_path($key);
-		$serialized_data = serialize($cache_data);
-		
+		$serialized_data = wp_json_encode($cache_data);
+
+		if ($serialized_data === false) {
+			error_log('Multi-Locations cache encode error');
+			return;
+		}
+
 		try {
-			file_put_contents($cache_file, $serialized_data, LOCK_EX);
+			$result = file_put_contents($cache_file, $serialized_data, LOCK_EX);
+			if ($result === false) {
+				error_log('Multi-Locations cache write error for key: ' . $key);
+			}
 		} catch (Exception $e) {
 			error_log('Multi-Locations cache write error: ' . $e->getMessage());
 		}
@@ -130,14 +144,17 @@ class MultiLocations_Spinner {
 	}
 
 	function transient_key( $text ) {
-		$url = $_SERVER['HTTP_HOST'].$_SERVER['REQUEST_URI'];
+		$request_uri = isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+		$http_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+		$url = $http_host . $request_uri;
 		$normalized_url = $this->normalize_url($url);
 		$key_data = array(
 			'text_hash' => md5($text),
 			'url_hash' => md5($normalized_url),
 			'cache_expiry' => $this->cache_expiry
 		);
-		return md5(serialize($key_data));
+		$json_key = wp_json_encode($key_data);
+		return md5($json_key !== false ? $json_key : '');
 	}
 	
 	private function normalize_url($url) {
@@ -175,12 +192,17 @@ class MultiLocations_Spinner {
 		if ($content === false) {
 			return false;
 		}
-		
-		$data = unserialize($content);
-		if ($data === false || !is_array($data)) {
+
+		$data = json_decode($content, true);
+		if ($data === null || !is_array($data)) {
 			return false;
 		}
-		
+
+		// Validate expected cache structure
+		if (!isset($data['content']) || !isset($data['expires']) || !isset($data['created'])) {
+			return false;
+		}
+
 		return $data;
 	}
 	

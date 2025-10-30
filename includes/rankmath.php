@@ -114,14 +114,6 @@ wp_reset_postdata();
 		</sitemap>';
         }
     }
-		
-    // 	debug($towns);
-    // 	die();
-	// $xml .= '
-	// 	<sitemap>
-	// 		<loc>'.$siteurl.'/locations-sitemap.xml</loc>
-	// 		<lastmod>2020-09-14T20:34:15+00:00</lastmod>
-	// 	</sitemap>';
 		return   $xml;
 }, 11 );
 
@@ -215,10 +207,8 @@ add_filter( 'rank_math/sitemap/locations/content', function() {
 		'numberposts' => $pagestoget, // Number of recent posts thumbnails to display
 		'post_status' => 'publish' // Show only the published posts
 	));
-    // debug($recent_posts);die();
-    /* Include homa page link for towns */
-   // debug($towns);
-	// die();
+
+    /* Include home page link for towns */
     if ($location_mode === 'page') {
         // Page-based mode: Generate flat URLs like domain.com/town-service
         // Get available templates
@@ -277,9 +267,7 @@ add_filter( 'rank_math/sitemap/locations/content', function() {
            
         }
     }
-    // debug($host);
-    // debug($towns);
-    // die();
+
 	return $sitemaplinks.'
     </urlset>';
 } );

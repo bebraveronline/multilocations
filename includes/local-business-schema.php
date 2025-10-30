@@ -86,24 +86,59 @@ class MultiLocations_LocalBusinessSchema {
         $success_count = 0;
         $total_operations = count($tables) * count($columns);
         
+        // Validate tables against whitelist
+        $valid_tables = ['mlocation_country', 'mlocation_county', 'mlocation_town'];
+
         foreach ($tables as $table) {
+            // Security: Validate table name against whitelist
+            if (!in_array($table, $valid_tables, true)) {
+                error_log("MultiLocations Schema: Invalid table name rejected: {$table}");
+                continue;
+            }
+
+            // Security: Escape table identifier
+            $table_name = esc_sql($wpdb->prefix . $table);
+
             foreach ($columns as $column_name => $column_definition) {
+                // Security: Validate column name (alphanumeric and underscore only)
+                if (!preg_match('/^[a-z_]+$/', $column_name)) {
+                    error_log("MultiLocations Schema: Invalid column name rejected: {$column_name}");
+                    continue;
+                }
+
+                // Security: Validate column definition is from our controlled set
+                $allowed_definitions = [
+                    "VARCHAR(255) DEFAULT ''",
+                    "VARCHAR(100) DEFAULT ''",
+                    "VARCHAR(50) DEFAULT ''",
+                    "VARCHAR(500) DEFAULT ''",
+                    "INT DEFAULT 0",
+                    "TEXT DEFAULT ''",
+                    "TINYINT(1) DEFAULT 1"
+                ];
+
+                if (!in_array($column_definition, $allowed_definitions, true)) {
+                    error_log("MultiLocations Schema: Invalid column definition rejected for {$column_name}");
+                    continue;
+                }
+
                 // Check if column exists
-                $column_exists = $wpdb->get_results($wpdb->prepare("SHOW COLUMNS FROM {$wpdb->prefix}{$table} LIKE %s", $column_name));
-                
+                $column_exists = $wpdb->get_results($wpdb->prepare("SHOW COLUMNS FROM `{$table_name}` LIKE %s", $column_name));
+
                 if (empty($column_exists)) {
                     // Suppress WordPress errors during ALTER TABLE
                     $wpdb->suppress_errors(true);
-                    
-                    $result = $wpdb->query("ALTER TABLE {$wpdb->prefix}{$table} ADD COLUMN {$column_name} {$column_definition}");
-                    
+
+                    // Security: Column name and definition are now validated
+                    $result = $wpdb->query("ALTER TABLE `{$table_name}` ADD COLUMN `{$column_name}` {$column_definition}");
+
                     if ($result !== false) {
                         $success_count++;
                         error_log("MultiLocations Schema: Successfully added {$column_name} to {$table}");
                     } else {
                         error_log("MultiLocations Schema: Failed to add {$column_name} to {$table}: " . $wpdb->last_error);
                     }
-                    
+
                     $wpdb->suppress_errors(false);
                 } else {
                     $success_count++; // Column already exists, count as success

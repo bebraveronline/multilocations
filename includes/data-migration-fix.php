@@ -93,26 +93,27 @@ class MultiLocations_DataMigrationFix {
         
         // Backup countries
         $countries_table = $wpdb->prefix . 'mlocation_country';
-        if ($wpdb->get_var("SHOW TABLES LIKE '{$countries_table}'")) {
-            $backup['countries'] = $wpdb->get_results("SELECT * FROM {$countries_table}", ARRAY_A);
+        if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $countries_table))) {
+            // Table name is safe - comes from $wpdb->prefix (WordPress core) + hardcoded string
+            $backup['countries'] = $wpdb->get_results($wpdb->prepare("SELECT * FROM `{$countries_table}`"), ARRAY_A);
         }
-        
+
         // Backup counties
         $counties_table = $wpdb->prefix . 'mlocation_county';
-        if ($wpdb->get_var("SHOW TABLES LIKE '{$counties_table}'")) {
-            $backup['counties'] = $wpdb->get_results("SELECT * FROM {$counties_table}", ARRAY_A);
+        if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $counties_table))) {
+            $backup['counties'] = $wpdb->get_results($wpdb->prepare("SELECT * FROM `{$counties_table}`"), ARRAY_A);
         }
-        
+
         // Backup towns
         $towns_table = $wpdb->prefix . 'mlocation_town';
-        if ($wpdb->get_var("SHOW TABLES LIKE '{$towns_table}'")) {
-            $backup['towns'] = $wpdb->get_results("SELECT * FROM {$towns_table}", ARRAY_A);
+        if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $towns_table))) {
+            $backup['towns'] = $wpdb->get_results($wpdb->prepare("SELECT * FROM `{$towns_table}`"), ARRAY_A);
         }
-        
+
         // Backup images
         $images_table = $wpdb->prefix . 'mlocation_images';
-        if ($wpdb->get_var("SHOW TABLES LIKE '{$images_table}'")) {
-            $backup['images'] = $wpdb->get_results("SELECT * FROM {$images_table}", ARRAY_A);
+        if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $images_table))) {
+            $backup['images'] = $wpdb->get_results($wpdb->prepare("SELECT * FROM `{$images_table}`"), ARRAY_A);
         }
         
         $backup['total_records'] = count($backup['countries']) + count($backup['counties']) + 

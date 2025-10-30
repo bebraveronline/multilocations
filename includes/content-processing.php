@@ -23,10 +23,7 @@ function multilocation_is_elementor_request() {
         return false;
     }
     
-    // Debug logging for fresh sites (remove after testing)
-    if (is_admin() && isset($_GET['action']) && $_GET['action'] === 'elementor') {
-        error_log('Elementor request detected - Action: ' . $_GET['action'] . ', Post: ' . ($_GET['post'] ?? 'none'));
-    }
+    // Elementor integration handled without debug logging
     
     // Standard Elementor checks
     if (\Elementor\Plugin::$instance->editor->is_edit_mode() || 
@@ -342,7 +339,6 @@ function display_post_content($content) {
             // var_dump(strpos($host,$subdomain));
             // var_dump(is_home());
             // echo site_url();
-            // die();
             if($host && $subdomain && strpos($host,$subdomain) === false){
                 wp_redirect(site_url());
                 exit;

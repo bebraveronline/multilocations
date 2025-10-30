@@ -10,6 +10,24 @@ if (!defined('ABSPATH')) {
 }
 class MultiLocations_PageUrlHandler {
     private $url_generator;
+    private static $cached_templates = null;
+
+    /**
+     * Get all template_content posts with caching (performance optimization)
+     */
+    private function get_templates() {
+        if (self::$cached_templates === null) {
+            self::$cached_templates = get_posts(array(
+                'post_type' => 'template_content',
+                'post_status' => 'publish',
+                'posts_per_page' => 100, // Reasonable limit instead of -1
+                'orderby' => 'title',
+                'order' => 'ASC'
+            ));
+        }
+        return self::$cached_templates;
+    }
+
     /**
      * Initialize URL handling
      */
@@ -89,12 +107,16 @@ class MultiLocations_PageUrlHandler {
      * Check if rewrite rules need to be flushed
      */
     public function check_rewrite_rules() {
-        // Always flush rewrite rules for now (until system is stable)
-        // This ensures URL routing works immediately after plugin updates
+        // Only flush rewrite rules when version changes (performance optimization)
         $current_version = get_option('ml_url_handler_version', '0');
         $new_version = '3.4'; // Increment this when URL routing changes
-        flush_rewrite_rules(true); // Hard flush
-        update_option('ml_url_handler_version', $new_version);
+
+        // Only flush if version changed
+        if (version_compare($current_version, $new_version, '<')) {
+            flush_rewrite_rules(true);
+            update_option('ml_url_handler_version', $new_version);
+            error_log("MultiLocations: Flushed rewrite rules for version {$new_version}");
+        }
     }
     /**
      * Handle location-based requests (based on working version approach)
@@ -116,7 +138,9 @@ class MultiLocations_PageUrlHandler {
             return;
         }
         // Get the current URL using the working version's method
-        $url_from_browser = "http://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+        $http_host = isset($_SERVER['HTTP_HOST']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])) : '';
+        $request_uri = isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '';
+        $url_from_browser = "http://" . $http_host . $request_uri;
         $site_url = get_site_url();
         $get_replaced_path = str_replace($site_url, '', $url_from_browser);
         // Remove query parameters
@@ -202,11 +226,7 @@ class MultiLocations_PageUrlHandler {
     private function serve_location_service_page($town, $service_slug) {
         global $wpdb;
         // Find a template that matches the service
-        $templates = get_posts(array(
-            'post_type' => 'template_content',
-            'post_status' => 'publish',
-            'posts_per_page' => -1
-        ));
+        $templates = $this->get_templates();
         $matching_template = null;
         foreach ($templates as $template) {
             // Use WordPress native post slug instead of custom meta field
@@ -495,11 +515,7 @@ class MultiLocations_PageUrlHandler {
             return; // Town not found
         }
         // Find a template that matches the service
-        $templates = get_posts(array(
-            'post_type' => 'template_content',
-            'post_status' => 'publish',
-            'posts_per_page' => -1
-        ));
+        $templates = $this->get_templates();
         $matching_template = null;
         foreach ($templates as $template) {
             $template_slug = get_post_meta($template->ID, '_template_slug', true);
@@ -1027,11 +1043,7 @@ class MultiLocations_PageUrlHandler {
      */
     private function find_matching_template($page_slug, $location) {
         // Look for templates that should apply to this location
-        $templates = get_posts(array(
-            'post_type' => 'template_content',
-            'post_status' => 'publish',
-            'posts_per_page' => -1
-        ));
+        $templates = $this->get_templates();
         $exact_match = null;
         $location_match = null;
         $fallback_match = null;
@@ -1073,11 +1085,7 @@ class MultiLocations_PageUrlHandler {
      * Find home template for location
      */
     private function find_location_home_template($location) {
-        $templates = get_posts(array(
-            'post_type' => 'template_content',
-            'post_status' => 'publish',
-            'posts_per_page' => -1
-        ));
+        $templates = $this->get_templates();
         foreach ($templates as $template) {
             $template_towns = get_post_meta($template->ID, '_ml_template_towns', true);
             if (!empty($template_towns) && is_array($template_towns)) {
